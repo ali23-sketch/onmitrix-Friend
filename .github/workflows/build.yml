@@ -1,0 +1,32 @@
+name: APK derle
+on:
+  workflow_dispatch:
+  push:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: ZIP dosyasını aç
+        run: |
+          unzip -q "$(ls *.zip | head -1)" -d proje
+          ls proje
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Derle
+        working-directory: proje/omnitrix-android
+        run: gradle --no-daemon assembleDebug
+      - name: APK'yı yayınla
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: OMNITRIX APK ${{ github.run_number }}
+          files: proje/omnitrix-android/app/build/outputs/apk/debug/app-debug.apk
